@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#edf2ea">
+  <meta name="description" content="粘贴英语词单，用衡水体生成可打印的 A4 描红字帖。">
+  <title>英语描红字帖</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="vendor/pdf-lib.min.js"></script>
+  <script defer src="vendor/fontkit.umd.min.js"></script>
+  <script defer src="worksheet.js"></script>
+  <script defer src="ocr.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="workspace">
+    <header class="intro">
+      <div class="brand-mark" aria-hidden="true">Aa</div>
+      <div>
+        <h1>英语描红字帖</h1>
+        <p>粘贴本周词单，生成 A4 练习纸。</p>
+      </div>
+    </header>
+    <div class="columns">
+      <form id="editor" class="panel editor">
+        <div class="label-row">
+          <label for="words" class="section-title">练习词单</label>
+          <div class="word-actions">
+            <button type="button" id="example" class="text-button">填入示例</button>
+            <button type="button" id="ocr-select" class="text-button" aria-describedby="ocr-status">从图片识别</button>
+            <input type="file" id="ocr-image" accept="image/*" hidden>
+          </div>
+        </div>
+        <textarea id="words" name="words" rows="6" maxlength="12000" spellcheck="false" autocapitalize="off" aria-describedby="word-hint" placeholder="apple&#10;good morning&#10;interesting"></textarea>
+        <p id="word-hint" class="hint">每行一个单词或短语，空行会留作练习。图片在本机识别。</p>
+        <p id="ocr-status" class="hint" role="status"></p>
+
+        <fieldset class="settings">
+          <legend class="section-title">字帖模板</legend>
+          <div class="grid-options">
+            <label><input type="radio" name="template" value="plain" checked><span>普通描红</span></label>
+            <label><input type="radio" name="template" value="vocab"><span>词汇描红</span></label>
+          </div>
+          <p id="vocab-hint" class="hint" hidden>左侧有英式音标和简短释义，右侧写单词。短语的音标可以留空，未收录的词也能描红。</p>
+        </fieldset>
+
+        <fieldset class="settings">
+          <legend class="section-title">书写字体</legend>
+          <div class="grid-options">
+            <label><input type="radio" name="font" value="hengshui" checked><span>衡水体</span></label>
+            <label><input type="radio" name="font" value="wys"><span>WYS 手写体</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="settings">
+          <legend class="section-title">格线样式</legend>
+          <div class="grid-options">
+            <label><input type="radio" name="grid" value="traditional" checked><span><i class="rule-icon" aria-hidden="true"></i>传统四线三格</span></label>
+            <label><input type="radio" name="grid" value="cells"><span><i class="rule-icon cells" aria-hidden="true"></i>带竖线小格</span></label>
+          </div>
+        </fieldset>
+        <div class="repetitions">
+          <label for="repeat">描红遍数 <small>黑色示范另算</small></label>
+          <select id="repeat" name="repeat">
+            <option value="0">0 遍</option>
+            <option value="1">1 遍</option>
+            <option value="2">2 遍</option>
+            <option value="3" selected>3 遍</option>
+            <option value="4">4 遍</option>
+            <option value="5">5 遍</option>
+            <option value="6">6 遍</option>
+          </select>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+        <button id="generate" class="primary" type="button">预览字帖</button>
+        <noscript>请启用 JavaScript 来生成字帖。</noscript>
+      </form>
+      <section class="panel result" id="preview" aria-labelledby="preview-title" tabindex="-1">
+        <div class="preview-heading">
+          <h2 id="preview-title">字帖预览</h2>
+          <span id="preview-label">A4 · 衡水体</span>
+        </div>
+        <div class="paper-stage">
+          <div class="paper">
+            <div id="empty-preview" class="empty-preview">
+              <div class="empty-rule" aria-hidden="true"></div>
+              <p>输入词单后预览打印效果</p>
+            </div>
+            <canvas id="paper" aria-label="A4 字帖预览" hidden></canvas>
+          </div>
+        </div>
+        <div id="result-actions" hidden>
+          <nav id="pagination" class="pagination" aria-label="预览页码" hidden>
+            <button type="button" id="previous">上一页</button>
+            <span id="page-count" aria-live="polite"></span>
+            <button type="button" id="next">下一页</button>
+          </nav>
+          <p id="preview-error" class="error" role="status" hidden></p>
+          <div class="file-actions">
+            <a id="download" class="primary" download="英语描红字帖.pdf">下载 A4 PDF</a>
+            <button id="download-image" class="secondary" type="button">下载本页 PNG</button>
+          </div>
+          <p id="image-error" class="error" role="status" hidden></p>
+          <a id="open" class="text-button open-pdf" target="_blank" rel="noopener">打开 PDF</a>
+          <p class="hint print-hint">打印时选择 A4、实际大小。若微信内无法保存，请在手机浏览器打开网页。</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

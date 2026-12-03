@@ -1,0 +1,9 @@
+Tesseract.js 7.0.0 and Tesseract.js Core 7.0.0
+https://github.com/naptha/tesseract.js
+https://github.com/naptha/tesseract.js-core
+Apache License 2.0. See LICENSE.txt and the bundled script notices.
+
+English LSTM language data (4.0.0_best_int)
+Distributed in @tesseract.js-data/eng 1.0.0
+https://github.com/naptha/tessdata
+Upstream Tesseract language data: https://github.com/tesseract-ocr/tessdata_best
