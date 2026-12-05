@@ -53,19 +53,21 @@ function loadPreviewEngine() {
   return previewEngine;
 }
 
-// Coordinates use PDF points. Match the original A4 grid, baseline, and font size.
+// Coordinates use PDF points.
 const mm = 72 / 25.4;
 const pageWidth = 210 * mm;
 const pageHeight = 297 * mm;
 const left = 12 * mm;
 const contentWidth = pageWidth - 2 * left;
-// Reserve one original writing row for the larger header.
-const rowStep = (pageHeight - (14 + 12) * mm) / 26;
-const rowsPerPage = 25;
-const vocabularyRowStep = rowStep + 1.4 * mm;
-const vocabularyRowsPerPage = Math.floor(rowsPerPage * rowStep / vocabularyRowStep);
-const top = pageHeight - 14 * mm - rowStep;
-const zone = (rowStep - 0.6 * mm) / 3;
+const bottom = 12 * mm;
+const headerSpace = (pageHeight - 14 * mm - bottom) / 26;
+const top = pageHeight - 14 * mm - headerSpace;
+const gridHeight = headerSpace - 0.6 * mm;
+const zone = gridHeight / 3;
+const rowStep = gridHeight + 5 * mm;
+const vocabularyRowStep = gridHeight + 6 * mm;
+const rowsPerPage = 1 + Math.floor((top - bottom - gridHeight) / rowStep);
+const vocabularyRowsPerPage = 1 + Math.floor((top - bottom - gridHeight) / vocabularyRowStep);
 const fonts = {
   hengshui: { label: '衡水体', filename: 'hengshuiti-fixed.ttf', pdfName: 'HengShui', xHeight: 0.46 },
   wys: { label: 'WYS 手写体', filename: 'WYSSampleTracing-Regular.ttf',
@@ -75,10 +77,10 @@ const defaultCell = 5.5 * mm;
 const defaultColumns = Math.floor(contentWidth / defaultCell);
 const wordGap = 4 * mm;
 const lines = [
-  { offset: 2, color: [0.53, 0.79, 0.54], thickness: 0.35 },
-  { offset: 1, color: [0.49, 0.75, 0.51], thickness: 0.45 },
-  { offset: 0, color: [0.40, 0.68, 0.42], thickness: 0.5 },
-  { offset: -1, color: [0.53, 0.79, 0.54], thickness: 0.35 },
+  { offset: 2, color: [0.44, 0.69, 0.46], thickness: 0.5 },
+  { offset: 1, color: [0.44, 0.69, 0.46], thickness: 0.5 },
+  { offset: 0, color: [0.71, 0.22, 0.25], thickness: 0.75 },
+  { offset: -1, color: [0.44, 0.69, 0.46], thickness: 0.5 },
 ];
 
 function readWords(input) {
@@ -182,10 +184,6 @@ function layout(words, font, fontSize, { withCells, repeats, fontLabel, kerningF
 function drawRow(page, row, rowTop, font, fontSize, withCells, rgb, xStart = left) {
   const baseline = rowTop - 2 * zone;
   const right = xStart + row.columns * row.cell;
-  for (const { offset, color, thickness } of lines) {
-    const y = baseline + offset * zone;
-    page.drawLine({ start: { x: xStart, y }, end: { x: right, y }, color: rgb(...color), thickness });
-  }
   const count = row.characters.length;
   if (withCells) {
     for (let i = 0; i <= row.columns; i++) {
@@ -194,10 +192,14 @@ function drawRow(page, row, rowTop, font, fontSize, withCells, rgb, xStart = lef
       page.drawLine({
         start: { x, y: baseline + 2 * zone },
         end: { x, y: baseline - zone },
-        color: divider ? rgb(0.36, 0.64, 0.38) : rgb(0.68, 0.86, 0.70),
-        thickness: divider ? 0.7 : 0.25,
+        color: divider ? rgb(0.36, 0.64, 0.38) : rgb(0.58, 0.77, 0.60),
+        thickness: divider ? 0.7 : 0.35,
       });
     }
+  }
+  for (const { offset, color, thickness } of lines) {
+    const y = baseline + offset * zone;
+    page.drawLine({ start: { x: xStart, y }, end: { x: right, y }, color: rgb(...color), thickness });
   }
   for (let copy = 0; copy < row.copies; copy++) {
     const isModel = row.start + copy === 0;
